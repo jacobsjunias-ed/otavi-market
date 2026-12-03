@@ -10,6 +10,10 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": "http://localhost:4000",
+      "/geoserver": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
+      },
     },
   },
 });

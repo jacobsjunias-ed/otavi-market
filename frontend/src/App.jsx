@@ -4,12 +4,11 @@ import Ticker from "./components/Ticker";
 import PriceDashboard from "./components/PriceDashboard";
 import ListingsBoard from "./components/ListingsBoard";
 import MatchFinder from "./components/MatchFinder";
+import MapView from "./components/MapView";
 import { api } from "./api";
 import { useCatalog } from "./CatalogContext";
 
-
 import "leaflet/dist/leaflet.css";
-import MapView from "./components/MapView";
 
 const TABS = ["prices", "sell", "buy"];
 
@@ -91,7 +90,7 @@ export default function App() {
         {tickerItems.length > 0 && <Ticker items={tickerItems} />}
       </section>
 
-     
+      {/* Web map section (GeoServer WMS + WFS) */}
       <section className="max-w-6xl mx-auto px-6 pt-8">
         <div className="bg-white border border-ink/10 rounded-2xl p-5 shadow-sm">
           <div className="flex justify-between items-center mb-4">
@@ -119,7 +118,6 @@ export default function App() {
         </div>
       )}
 
-    
       <div className="mt-4">
         {tab === "prices" && <PriceDashboard />}
         {tab === "sell" && <ListingsBoard />}

@@ -1,0 +1,566 @@
+{
+  "type": "FeatureCollection",
+  "name": "namibia_regions_prices",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zambezi",
+        "name": "Zambezi",
+        "staples": "maize, rice, sorghum",
+        "seller_count": 0,
+        "buyer_count": 0,
+        "maize_avg_price": 4260.99,
+        "mahangu_avg_price": null,
+        "cattle_avg_price": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              23.5,
+              -17.5
+            ],
+            [
+              25.2,
+              -17.4
+            ],
+            [
+              25.3,
+              -18
+            ],
+            [
+              24,
+              -18.2
+            ],
+            [
+              23.5,
+              -17.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "kavango-east",
+        "name": "Kavango East",
+        "staples": "maize, mahangu, groundnuts",
+        "seller_count": 1,
+        "buyer_count": 0,
+        "maize_avg_price": 4187.49,
+        "mahangu_avg_price": 3752.75,
+        "cattle_avg_price": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              19.5,
+              -17.8
+            ],
+            [
+              21.5,
+              -17.9
+            ],
+            [
+              21.4,
+              -18.5
+            ],
+            [
+              20,
+              -18.4
+            ],
+            [
+              19.5,
+              -17.8
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "kavango-west",
+        "name": "Kavango West",
+        "staples": "mahangu, maize, beans",
+        "seller_count": 0,
+        "buyer_count": 0,
+        "maize_avg_price": 4178.31,
+        "mahangu_avg_price": 3868.2,
+        "cattle_avg_price": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              18.2,
+              -17.5
+            ],
+            [
+              19.5,
+              -17.8
+            ],
+            [
+              19.4,
+              -18.6
+            ],
+            [
+              18.1,
+              -18.4
+            ],
+            [
+              18.2,
+              -17.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ohangwena",
+        "name": "Ohangwena",
+        "staples": "mahangu, sorghum, beans",
+        "seller_count": 1,
+        "buyer_count": 0,
+        "maize_avg_price": null,
+        "mahangu_avg_price": 3811.73,
+        "cattle_avg_price": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              15.8,
+              -17.3
+            ],
+            [
+              17.5,
+              -17.4
+            ],
+            [
+              17.4,
+              -17.7
+            ],
+            [
+              15.9,
+              -17.6
+            ],
+            [
+              15.8,
+              -17.3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "omusati",
+        "name": "Omusati",
+        "staples": "mahangu, cattle, goats",
+        "seller_count": 1,
+        "buyer_count": 0,
+        "maize_avg_price": null,
+        "mahangu_avg_price": 3731.55,
+        "cattle_avg_price": 9448.53
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              14.2,
+              -17.2
+            ],
+            [
+              15.2,
+              -17.3
+            ],
+            [
+              15.1,
+              -18.3
+            ],
+            [
+              14.1,
+              -18.2
+            ],
+            [
+              14.2,
+              -17.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "oshana",
+        "name": "Oshana",
+        "staples": "mahangu, cabbage, onions",
+        "seller_count": 1,
+        "buyer_count": 0,
+        "maize_avg_price": null,
+        "mahangu_avg_price": 3846.74,
+        "cattle_avg_price": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              15.4,
+              -17.6
+            ],
+            [
+              16,
+              -17.7
+            ],
+            [
+              15.9,
+              -18.4
+            ],
+            [
+              15.3,
+              -18.3
+            ],
+            [
+              15.4,
+              -17.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "oshikoto",
+        "name": "Oshikoto",
+        "staples": "mahangu, maize, cattle",
+        "seller_count": 0,
+        "buyer_count": 0,
+        "maize_avg_price": 4215.71,
+        "mahangu_avg_price": 3827.92,
+        "cattle_avg_price": 9438.43
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              16,
+              -17.6
+            ],
+            [
+              17.5,
+              -17.8
+            ],
+            [
+              17.3,
+              -19.2
+            ],
+            [
+              15.8,
+              -19
+            ],
+            [
+              16,
+              -17.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "otjozondjupa",
+        "name": "Otjozondjupa",
+        "staples": "cattle, maize, watermelon",
+        "seller_count": 1,
+        "buyer_count": 1,
+        "maize_avg_price": 4185.17,
+        "mahangu_avg_price": null,
+        "cattle_avg_price": 9340.98
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              16,
+              -19.2
+            ],
+            [
+              20.5,
+              -19.3
+            ],
+            [
+              21,
+              -21.2
+            ],
+            [
+              16.2,
+              -21
+            ],
+            [
+              16,
+              -19.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "khomas",
+        "name": "Khomas",
+        "staples": "tomatoes, onions, cabbage",
+        "seller_count": 1,
+        "buyer_count": 1,
+        "maize_avg_price": null,
+        "mahangu_avg_price": null,
+        "cattle_avg_price": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              16.5,
+              -22.1
+            ],
+            [
+              18.2,
+              -22.2
+            ],
+            [
+              18,
+              -23.2
+            ],
+            [
+              16.3,
+              -23
+            ],
+            [
+              16.5,
+              -22.1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "erongo",
+        "name": "Erongo",
+        "staples": "tomatoes, grapes, goats",
+        "seller_count": 0,
+        "buyer_count": 0,
+        "maize_avg_price": null,
+        "mahangu_avg_price": null,
+        "cattle_avg_price": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              14,
+              -21
+            ],
+            [
+              16.2,
+              -21
+            ],
+            [
+              16.3,
+              -23
+            ],
+            [
+              14.2,
+              -23.1
+            ],
+            [
+              14,
+              -21
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hardap",
+        "name": "Hardap",
+        "staples": "grapes, wheat, cattle",
+        "seller_count": 1,
+        "buyer_count": 1,
+        "maize_avg_price": null,
+        "mahangu_avg_price": null,
+        "cattle_avg_price": 9474.79
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              14.8,
+              -23.1
+            ],
+            [
+              19.8,
+              -23.3
+            ],
+            [
+              19.6,
+              -25.5
+            ],
+            [
+              15,
+              -25.2
+            ],
+            [
+              14.8,
+              -23.1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "karas",
+        "name": "Karas",
+        "staples": "grapes, dates, cattle",
+        "seller_count": 1,
+        "buyer_count": 0,
+        "maize_avg_price": null,
+        "mahangu_avg_price": null,
+        "cattle_avg_price": 9450.05
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              15,
+              -25.2
+            ],
+            [
+              20,
+              -25.6
+            ],
+            [
+              19.8,
+              -28.9
+            ],
+            [
+              16.2,
+              -28.8
+            ],
+            [
+              15,
+              -25.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "kunene",
+        "name": "Kunene",
+        "staples": "cattle, goats, maize",
+        "seller_count": 1,
+        "buyer_count": 0,
+        "maize_avg_price": 4176.09,
+        "mahangu_avg_price": null,
+        "cattle_avg_price": 9551.43
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.7,
+              -17.2
+            ],
+            [
+              14.2,
+              -17.2
+            ],
+            [
+              15.8,
+              -19
+            ],
+            [
+              13.2,
+              -21
+            ],
+            [
+              11.7,
+              -17.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "omaheke",
+        "name": "Omaheke",
+        "staples": "cattle, goats, sorghum",
+        "seller_count": 1,
+        "buyer_count": 1,
+        "maize_avg_price": null,
+        "mahangu_avg_price": null,
+        "cattle_avg_price": 9354.34
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              18.2,
+              -21.2
+            ],
+            [
+              21,
+              -21.2
+            ],
+            [
+              20.8,
+              -24
+            ],
+            [
+              18.4,
+              -23.8
+            ],
+            [
+              18.2,
+              -21.2
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

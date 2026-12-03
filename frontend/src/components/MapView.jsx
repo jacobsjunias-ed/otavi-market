@@ -1,241 +1,167 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, GeoJSON } from 'react-leaflet';
-import L from 'leaflet';
-import { API_BASE } from '../api';
+// frontend/src/components/MapView.jsx
+import React, { useState, useEffect } from 'react';
+import { MapContainer, TileLayer, WMSTileLayer, GeoJSON } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
 
-// Generates custom modern glowing SVG pin-drops to replace default generic markers
-const createCustomMarker = (type) => {
-  const color = type === 'seller' ? '#10b981' : '#3b82f6';
-  const svgHtml = `
-    <div class="relative flex items-center justify-center w-6 h-6 rounded-full border-2 border-white shadow-xl" style="background: ${color};">
-      <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
-      <div class="absolute -bottom-1 w-1.5 h-1.5 rotate-45" style="background: ${color};"></div>
-    </div>
-  `;
-  return L.divIcon({
-    html: svgHtml,
-    className: 'custom-spatial-marker',
-    iconSize: [24, 24],
-    iconAnchor: [12, 24]
-  });
+// All GeoServer requests use relative URLs, so the Vite proxy
+// (dev) or a Vercel rewrite (production) forwards them to GeoServer.
+const WMS_URL = '/geoserver/otavi/wms';
+const WFS_URL =
+  '/geoserver/otavi/ows?service=WFS&version=1.0.0&request=GetFeature' +
+  '&typeName=otavi:maize_prices&outputFormat=application/json&srsName=EPSG:4326';
+
+const CROPS = {
+  maize:   { label: 'Maize',   layer: 'otavi:maize_prices',   field: 'maize_avg_', unit: 'N$/kg' },
+  mahangu: { label: 'Mahangu', layer: 'otavi:mahangu_prices', field: 'mahangu_av', unit: 'N$/kg' },
+  cattle:  { label: 'Cattle',  layer: 'otavi:cattle_prices',  field: 'cattle_avg', unit: 'N$/head' },
 };
 
-const fallbackGeoJson = {
-  "type": "FeatureCollection",
-  "features": [
-    { "type": "Feature", "properties": { "name": "Zambezi" }, "geometry": { "type": "Polygon", "coordinates": [[ [23.5, -17.5], [25.2, -17.4], [25.3, -18.0], [24.0, -18.2], [23.5, -17.5] ]] } },
-    { "type": "Feature", "properties": { "name": "Kavango East" }, "geometry": { "type": "Polygon", "coordinates": [[ [19.5, -17.8], [21.5, -17.9], [21.4, -18.5], [20.0, -18.4], [19.5, -17.8] ]] } },
-    { "type": "Feature", "properties": { "name": "Kavango West" }, "geometry": { "type": "Polygon", "coordinates": [[ [18.2, -17.5], [19.5, -17.8], [19.4, -18.6], [18.1, -18.4], [18.2, -17.5] ]] } },
-    { "type": "Feature", "properties": { "name": "Ohangwena" }, "geometry": { "type": "Polygon", "coordinates": [[ [15.8, -17.3], [17.5, -17.4], [17.4, -17.7], [15.9, -17.6], [15.8, -17.3] ]] } },
-    { "type": "Feature", "properties": { "name": "Omusati" }, "geometry": { "type": "Polygon", "coordinates": [[ [14.2, -17.2], [15.2, -17.3], [15.1, -18.3], [14.1, -18.2], [14.2, -17.2] ]] } },
-    { "type": "Feature", "properties": { "name": "Oshana" }, "geometry": { "type": "Polygon", "coordinates": [[ [15.4, -17.6], [16.0, -17.7], [15.9, -18.4], [15.3, -18.3], [15.4, -17.6] ]] } },
-    { "type": "Feature", "properties": { "name": "Oshikoto" }, "geometry": { "type": "Polygon", "coordinates": [[ [16.0, -17.6], [17.5, -17.8], [17.3, -19.2], [15.8, -19.0], [16.0, -17.6] ]] } },
-    { "type": "Feature", "properties": { "name": "Otjozondjupa" }, "geometry": { "type": "Polygon", "coordinates": [[ [16.0, -19.2], [20.5, -19.3], [21.0, -21.2], [16.2, -21.0], [16.0, -19.2] ]] } },
-    { "type": "Feature", "properties": { "name": "Khomas" }, "geometry": { "type": "Polygon", "coordinates": [[ [16.5, -22.1], [18.2, -22.2], [18.0, -23.2], [16.3, -23.0], [16.5, -22.1] ]] } },
-    { "type": "Feature", "properties": { "name": "Erongo" }, "geometry": { "type": "Polygon", "coordinates": [[ [14.0, -21.0], [16.2, -21.0], [16.3, -23.0], [14.2, -23.1], [14.0, -21.0] ]] } },
-    { "type": "Feature", "properties": { "name": "Hardap" }, "geometry": { "type": "Polygon", "coordinates": [[ [14.8, -23.1], [19.8, -23.3], [19.6, -25.5], [15.0, -25.2], [14.8, -23.1] ]] } },
-    { "type": "Feature", "properties": { "name": "Karas" }, "geometry": { "type": "Polygon", "coordinates": [[ [15.0, -25.2], [20.0, -25.6], [19.8, -28.9], [16.2, -28.8], [15.0, -25.2] ]] } },
-    { "type": "Feature", "properties": { "name": "Kunene" }, "geometry": { "type": "Polygon", "coordinates": [[ [11.7, -17.2], [14.2, -17.2], [15.8, -19.0], [13.2, -21.0], [11.7, -17.2] ]] } },
-    { "type": "Feature", "properties": { "name": "Omaheke" }, "geometry": { "type": "Polygon", "coordinates": [[ [18.2, -21.2], [21.0, -21.2], [20.8, -24.0], [18.4, -23.8], [18.2, -21.2] ]] } }
-  ]
-};
+const BBOX = '11,-29,26,-16';
+const NAMIBIA_CENTER = [-22.0, 17.5];
 
-export default function MapView() {
-  const [mapData, setMapData] = useState({ sellers: [], buyers: [] });
+const fmt = (v) => (v === null || v === undefined ? 'N/A' : `N$${Number(v).toFixed(2)}`);
+
+const MapView = () => {
   const [selectedCrop, setSelectedCrop] = useState('maize');
-  const [regionalStats, setRegionalStats] = useState({});
-  const [activeRegion, setActiveRegion] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const geoJsonRef = useRef(null);
+  const [regionData, setRegionData] = useState(null);
+  const [error, setError] = useState(null);
 
+  // Fetch region polygons + attributes from GeoServer via WFS
   useEffect(() => {
-    fetch(`${API_BASE}/map-data`)
-      .then(res => res.json())
-      .then(data => {
-        setMapData(data);
-        processRegionalMetrics(data.sellers, data.buyers, selectedCrop);
-        setLoading(false);
+    fetch(WFS_URL)
+      .then((res) => {
+        if (!res.ok) throw new Error(`WFS request failed: ${res.status}`);
+        return res.json();
       })
-      .catch(err => console.error("Metrics sync barrier:", err));
-  }, [selectedCrop]);
+      .then((data) => {
+        setRegionData(data);
+        setError(null);
+      })
+      .catch((err) => {
+        console.error('WFS error:', err);
+        setError(err.message);
+      });
+  }, []);
 
-  const processRegionalMetrics = (sellers, buyers, crop) => {
-    const stats = {};
-
-    fallbackGeoJson.features.forEach(f => {
-      const id = f.properties.name.toLowerCase().replace(/\s+/g, '-');
-      stats[id] = { name: f.properties.name, avgPrice: 0, sellerCount: 0, buyerCount: 0, totalVolume: 0 };
-    });
-
-    sellers.forEach(s => {
-      if (s.crop && s.crop.toLowerCase() === crop.toLowerCase()) {
-        const id = s.region;
-        if (stats[id]) {
-          stats[id].avgPrice += Number(s.askingPrice);
-          stats[id].sellerCount += 1;
-          stats[id].totalVolume += Number(s.quantity || 0);
-        }
-      }
-    });
-
-    buyers.forEach(b => {
-      if (b.crop && b.crop.toLowerCase() === crop.toLowerCase()) {
-        const id = b.region;
-        if (stats[id]) stats[id].buyerCount += 1;
-      }
-    });
-
-    Object.keys(stats).forEach(id => {
-      if (stats[id].sellerCount > 0) {
-        stats[id].avgPrice = stats[id].avgPrice / stats[id].sellerCount;
-      }
-    });
-
-    setRegionalStats(stats);
-    if (!activeRegion) {
-      setActiveRegion(stats['khomas'] || Object.values(stats)[0]);
-    }
-  };
-
-  const getHeatmapColor = (price) => {
-    if (!price) return 'rgba(30, 41, 59, 0.4)';
-    return price > 25 ? 'rgba(16, 185, 129, 0.75)' :
-           price > 20 ? 'rgba(52, 211, 153, 0.6)'  :
-           price > 15 ? 'rgba(59, 130, 246, 0.55)' :
-                        'rgba(96, 165, 250, 0.4)';
-  };
-
-  const styleGeoJsonFeature = (feature) => {
-    const id = feature.properties.name.toLowerCase().replace(/\s+/g, '-');
-    const metric = regionalStats[id];
-    const isFocused = activeRegion && activeRegion.name === feature.properties.name;
-
-    return {
-      fillColor: getHeatmapColor(metric?.avgPrice),
-      weight: isFocused ? 2.5 : 1,
-      opacity: 1,
-      color: isFocused ? '#38bdf8' : '#475569',
-      dashArray: isFocused ? '' : '3',
-      fillOpacity: isFocused ? 0.75 : 0.4
-    };
-  };
-
-  const onEachFeatureHandler = (feature, layer) => {
-    const id = feature.properties.name.toLowerCase().replace(/\s+/g, '-');
-
+  // Each region: invisible outline, hover highlight, popup with all three prices
+  const onEachFeature = (feature, layer) => {
+    const p = feature.properties || {};
+    layer.bindPopup(`
+      <div style="min-width:180px;">
+        <h3 style="margin:0 0 8px 0;">${p.name} Region</h3>
+        <div><strong>Maize avg:</strong> ${fmt(p.maize_avg_)}</div>
+        <div><strong>Mahangu avg:</strong> ${fmt(p.mahangu_av)}</div>
+        <div><strong>Cattle avg:</strong> ${fmt(p.cattle_avg)}</div>
+      </div>
+    `);
     layer.on({
-      mouseover: (e) => {
-        e.target.setStyle({ fillOpacity: 0.7, weight: 2, color: '#f3f4f6' });
-      },
-      mouseout: (e) => {
-        if (geoJsonRef.current) geoJsonRef.current.resetStyle(e.target);
-      },
-      click: () => {
-        setActiveRegion(regionalStats[id]);
-      }
+      mouseover: (e) => e.target.setStyle({ weight: 3, color: '#000' }),
+      mouseout: (e) => e.target.setStyle({ weight: 1, color: '#333' }),
     });
   };
 
-  if (loading) return <div className="p-8 text-slate-400 font-mono text-sm animate-pulse">Initializing Spatial Analytics Environment...</div>;
+  const crop = CROPS[selectedCrop];
+
+  const legendUrl =
+    `${WMS_URL}?service=WMS&version=1.1.0&request=GetLegendGraphic` +
+    `&format=image/png&layer=${crop.layer}`;
+
+  const staticMapUrl =
+    `${WMS_URL}?service=WMS&version=1.1.0&request=GetMap&layers=${crop.layer}` +
+    `&bbox=${BBOX}&width=900&height=800&srs=EPSG:4326&format=image/png`;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-2xl">
-
-      {/* LEFT PANEL: Analytics Workspace Sidebar */}
-      <div className="lg:col-span-1 flex flex-col justify-between space-y-4 bg-slate-900/60 backdrop-blur-xl p-5 rounded-xl border border-slate-800/80">
-        <div>
-          <label className="text-[10px] font-mono font-bold tracking-widest text-emerald-400 uppercase">Telemetry Filter</label>
-          <select
-            className="w-full mt-1.5 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-sky-500 transition-all cursor-pointer"
-            value={selectedCrop}
-            onChange={(e) => setSelectedCrop(e.target.value)}
-          >
-            <option value="maize">White Maize (Staple)</option>
-            <option value="mahangu">Mahangu (Millet)</option>
-            <option value="sorghum">Sorghum</option>
-            <option value="cattle">Beef Cattle</option>
-          </select>
-
-          {activeRegion && (
-            <div className="mt-6 space-y-4">
-              <div className="border-b border-slate-800 pb-2">
-                <span className="text-[9px] font-mono font-extrabold px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20 text-sky-400 uppercase">Selected Zone</span>
-                <h3 className="text-xl font-black text-white mt-1.5 tracking-tight">{activeRegion.name}</h3>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-800/50">
-                  <div className="text-[10px] font-mono text-slate-500">Market Average</div>
-                  <div className="text-sm font-black text-emerald-400 mt-0.5">
-                    {activeRegion.avgPrice > 0 ? `N$ ${activeRegion.avgPrice.toFixed(2)}/kg` : 'No Data'}
-                  </div>
-                </div>
-                <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-800/50">
-                  <div className="text-[10px] font-mono text-slate-500">Trade Volume</div>
-                  <div className="text-sm font-black text-slate-200 mt-0.5">{activeRegion.totalVolume.toLocaleString()} kg</div>
-                </div>
-              </div>
-
-              <div className="space-y-2 pt-2">
-                <div className="flex justify-between text-xs border-b border-slate-800/30 pb-1">
-                  <span className="text-slate-400">Active Farmers</span>
-                  <span className="font-bold text-emerald-400 font-mono">{activeRegion.sellerCount} nodes</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-slate-400">Registered Buyers</span>
-                  <span className="font-bold text-blue-400 font-mono">{activeRegion.buyerCount} clusters</span>
-                </div>
-              </div>
-            </div>
-          )}
+    <div style={{ width: '100%' }}>
+      {error && (
+        <div style={{ background: '#f8d7da', color: '#721c24', padding: '10px', marginBottom: '8px', borderRadius: '4px' }}>
+          Could not load region data from GeoServer ({error}). Make sure GeoServer is running.
         </div>
+      )}
 
-        <div className="text-[9px] font-mono text-slate-600 text-center pt-4 border-t border-slate-800/50">
-          OTAVI MARKET // GEOVIEW
-        </div>
+      {/* Crop selector */}
+      <div style={{ marginBottom: '8px' }}>
+        <label style={{ fontWeight: 'bold', marginRight: '8px' }}>Select crop:</label>
+        <select
+          value={selectedCrop}
+          onChange={(e) => setSelectedCrop(e.target.value)}
+          style={{ padding: '5px' }}
+        >
+          {Object.entries(CROPS).map(([key, c]) => (
+            <option key={key} value={key}>{c.label}</option>
+          ))}
+        </select>
       </div>
 
-      {/* RIGHT PANEL: The actual map */}
-      <div className="lg:col-span-3 rounded-xl overflow-hidden border border-slate-800/80 relative z-10" style={{ height: '600px' }}>
-        <MapContainer center={[-22.0000, 17.0000]} zoom={6} style={{ height: '100%', width: '100%' }}>
+      <div style={{ height: '600px', width: '100%' }}>
+        <MapContainer
+          center={NAMIBIA_CENTER}
+          zoom={6}
+          style={{ height: '100%', width: '100%' }}
+        >
+          {/* Base map */}
           <TileLayer
-            attribution='&copy; OpenStreetMap contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           />
 
-          <GeoJSON
-            ref={geoJsonRef}
-            data={fallbackGeoJson}
-            style={styleGeoJsonFeature}
-            onEachFeature={onEachFeatureHandler}
+          {/* WMS: styled choropleth drawn by GeoServer (SLD) */}
+          <WMSTileLayer
+            key={selectedCrop}
+            url={WMS_URL}
+            layers={crop.layer}
+            format="image/png"
+            transparent={true}
+            opacity={0.8}
           />
 
-          {mapData.sellers.map(s => s.lat && s.lng && (
-            <Marker key={`seller-${s.id}`} position={[s.lat, s.lng]} icon={createCustomMarker('seller')}>
-              <Popup>
-                <div className="text-xs font-sans">
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded">Seller</span>
-                  <div className="font-bold text-sm mt-1">{s.crop}</div>
-                  <div>Quantity: {s.quantity} {s.unit}</div>
-                  <div className="text-emerald-700 font-bold mt-0.5">Price: N$ {s.askingPrice}</div>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
-
-          {mapData.buyers.map(b => b.lat && b.lng && (
-            <Marker key={`buyer-${b.id}`} position={[b.lat, b.lng]} icon={createCustomMarker('buyer')}>
-              <Popup>
-                <div className="text-xs font-sans">
-                  <span className="bg-blue-100 text-blue-800 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded">Buyer</span>
-                  <div className="font-bold text-sm mt-1">{b.crop} Demand</div>
-                  <div>Looking for: {b.quantityNeeded || b.quantity || 'Bulk'} {b.unit || ''}</div>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
+          {/* WFS: invisible polygons on top for hover + popups */}
+          {regionData && (
+            <GeoJSON
+              data={regionData}
+              style={{ color: '#333', weight: 1, fillOpacity: 0 }}
+              onEachFeature={onEachFeature}
+            />
+          )}
         </MapContainer>
+      </div>
+
+      {/* Legend, static map and data access info */}
+      <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', marginTop: '12px' }}>
+        <div>
+          <strong>Legend: {crop.label} average price ({crop.unit})</strong>
+          <div>
+            <img src={legendUrl} alt={`${crop.label} legend`} />
+          </div>
+        </div>
+
+        <div>
+          <strong>Static map</strong>
+          <div>
+            <a href={staticMapUrl} target="_blank" rel="noreferrer">
+              Download static {crop.label} map (PNG)
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <strong>Data access (OGC services)</strong>
+          <ul style={{ margin: '4px 0', paddingLeft: '18px' }}>
+            <li>
+              <a href="/geoserver/otavi/wms?service=WMS&version=1.1.0&request=GetCapabilities" target="_blank" rel="noreferrer">
+                WMS GetCapabilities
+              </a>
+            </li>
+            <li>
+              <a href="/geoserver/otavi/ows?service=WFS&version=1.0.0&request=GetCapabilities" target="_blank" rel="noreferrer">
+                WFS GetCapabilities
+              </a>
+            </li>
+            <li>Layers: otavi:maize_prices, otavi:mahangu_prices, otavi:cattle_prices</li>
+          </ul>
+        </div>
       </div>
     </div>
   );
-}
+};
+
+export default MapView;
